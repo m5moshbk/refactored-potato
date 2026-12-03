@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "M5mOsH SENSE Event Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_type", "occurred_at", "platform", "source", "source_app", "consent_status"],
+  "properties": {
+    "event_id": {"type": "string", "minLength": 8, "maxLength": 128},
+    "event_type": {"enum": ["click", "navigation", "account_reference", "custom"]},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "platform": {"enum": ["ios", "windows", "web", "backend"]},
+    "source": {"enum": ["in_app", "approved_connector", "browser_extension", "platform_api"]},
+    "source_app": {"type": "string", "minLength": 1, "maxLength": 120},
+    "consent_status": {"enum": ["authorized", "not_required", "denied", "unknown"]},
+    "target_label": {"type": ["string", "null"], "maxLength": 160},
+    "target_id": {"type": ["string", "null"], "maxLength": 256},
+    "target_id_provenance": {"type": ["string", "null"], "maxLength": 240},
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "surface": {"type": "string", "maxLength": 80},
+        "action_label": {"type": "string", "maxLength": 120},
+        "url_host": {"type": "string", "maxLength": 253},
+        "result_code": {"type": "string", "maxLength": 48}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"required": ["target_id"], "properties": {"target_id": {"type": "string", "minLength": 1}}},
+      "then": {"required": ["target_id_provenance"]}
+    }
+  ]
+}
