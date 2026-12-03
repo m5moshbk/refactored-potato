@@ -4,13 +4,14 @@
 |---|---|---|
 | Consent gate | unknown/denied events rejected | implemented |
 | ID provenance | target_id without provenance rejected | implemented |
-| ID encryption | AES-256-GCM before SQLite persistence | implemented; CI pending |
-| ID lookup | keyed HMAC fingerprint, no plaintext lookup key | implemented; CI pending |
-| Missing key | real account ID rejected when key unavailable | implemented; CI pending |
+| ID encryption | AES-256-GCM before SQLite persistence | implemented; CI passed |
+| ID lookup | keyed HMAC fingerprint, no plaintext lookup key | implemented; CI passed |
+| Missing key | real account ID rejected when key unavailable | implemented; CI passed |
 | Hash chain | sequential linkage and verification | implemented |
 | Tamper detection | payload modification detected | implemented |
 | WAV validation | malformed/empty/oversized/non-PCM rejected | implemented; expand fixtures |
 | Pitch estimate | synthetic tone within tolerance | implemented |
+| Pitch contour | time-indexed F0 profile is preserved/exportable | implemented; CI pending |
 | Real speech benchmark | labeled, consented audio corpus | not run |
 | iOS adapter | app-scoped events and visible mic permission | not implemented |
 | Windows adapter | app-scoped events | not implemented |

@@ -108,6 +108,9 @@ class AudioTests(unittest.TestCase):
             make_wav(path)
             result = analyze_wav(path)
             self.assertAlmostEqual(result["pitch_median_hz"], 220.0, delta=4.0)
+            self.assertGreater(result["voiced_frames"], 0)
+            self.assertGreater(len(result["pitch_contour"]), 0)
+            self.assertGreaterEqual(result["pitch_max_hz"], result["pitch_min_hz"])
             self.assertFalse(result["identity_inference"])
             self.assertFalse(result["raw_audio_persisted"])
 

@@ -114,15 +114,22 @@ def analyze_wav(
     pitch_rate = sample_rate / decimation
     pitch_signal = mono[::decimation]
     frame_size = max(1, int(pitch_rate * 0.040))
-    hop = frame_size
-    pitches, confidences = [], []
+    hop = max(1, int(pitch_rate * 0.020))
+    pitches, confidences, pitch_contour = [], [], []
     for start in range(0, len(pitch_signal) - frame_size + 1, hop):
         frame = pitch_signal[start:start + frame_size]
         pitch, confidence = _estimate_pitch(frame, int(pitch_rate), min_pitch_hz, max_pitch_hz)
         if pitch is not None:
             pitches.append(pitch)
             confidences.append(confidence)
+            pitch_contour.append({
+                "time_seconds": round(start / pitch_rate, 3),
+                "pitch_hz": round(pitch, 2),
+                "confidence": round(confidence, 3),
+            })
 
+    pitch_min = min(pitches) if pitches else None
+    pitch_max = max(pitches) if pitches else None
     return {
         "filename": file_path.name,
         "duration_seconds": round(len(mono) / sample_rate, 4),
@@ -134,6 +141,10 @@ def analyze_wav(
         "peak": round(peak, 6),
         "clipped_sample_ratio": round(clipped / len(mono), 6),
         "pitch_median_hz": round(statistics.median(pitches), 2) if pitches else None,
+        "pitch_min_hz": round(pitch_min, 2) if pitch_min is not None else None,
+        "pitch_max_hz": round(pitch_max, 2) if pitch_max is not None else None,
+        "pitch_range_hz": round(pitch_max - pitch_min, 2) if pitch_min is not None else None,
+        "pitch_contour": pitch_contour,
         "voiced_frames": len(pitches),
         "mean_pitch_confidence": round(statistics.mean(confidences), 3) if confidences else None,
         "analysis_scope": "signal_measurements_only",
