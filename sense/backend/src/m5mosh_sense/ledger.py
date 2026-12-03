@@ -5,15 +5,25 @@ import hashlib
 import json
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 ALLOWED_EVENT_TYPES = {"click", "navigation", "account_reference", "custom"}
 ALLOWED_PLATFORMS = {"ios", "windows", "web", "backend"}
 ALLOWED_SOURCES = {"in_app", "approved_connector", "browser_extension", "platform_api"}
 ALLOWED_CONSENT = {"authorized", "not_required"}
-ALLOWED_METADATA = {"surface", "action_label", "url_host", "result_code"}
+ALLOWED_METADATA_LENGTHS = {
+    "surface": 80,
+    "action_label": 120,
+    "url_host": 253,
+    "result_code": 48,
+}
+ALLOWED_FIELDS = {
+    "event_id", "event_type", "occurred_at", "platform", "source", "source_app",
+    "consent_status", "target_label", "target_id", "target_id_provenance", "metadata",
+}
 GENESIS_HASH = "0" * 64
 
 
@@ -28,10 +38,18 @@ class EventLedger:
             Path(self.db_path).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
-        return conn
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def _initialize(self) -> None:
         with self._connect() as conn:
@@ -57,6 +75,11 @@ class EventLedger:
 
     @staticmethod
     def validate_event(event: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(event, dict):
+            raise EventValidationError("Event must be a JSON object.")
+        unknown = set(event) - ALLOWED_FIELDS
+        if unknown:
+            raise EventValidationError(f"Unsupported fields: {', '.join(sorted(unknown))}")
         required = {"event_type", "occurred_at", "platform", "source", "source_app", "consent_status"}
         missing = required - event.keys()
         if missing:
@@ -77,34 +100,45 @@ class EventLedger:
             raise EventValidationError("occurred_at must be an ISO-8601 timestamp.") from exc
         if stamp.tzinfo is None:
             raise EventValidationError("occurred_at must include a timezone.")
+
+        event_id = event.get("event_id") or str(uuid.uuid4())
+        if not isinstance(event_id, str) or not 8 <= len(event_id) <= 128:
+            raise EventValidationError("event_id must be a string between 8 and 128 characters.")
+
         target_id = event.get("target_id")
         provenance = event.get("target_id_provenance")
-        if target_id and (not isinstance(provenance, str) or not provenance.strip()):
-            raise EventValidationError("target_id_provenance is required when target_id is supplied.")
+        if target_id is not None:
+            if not isinstance(target_id, str) or not 1 <= len(target_id) <= 256:
+                raise EventValidationError("target_id must be a string between 1 and 256 characters.")
+            if not isinstance(provenance, str) or not 1 <= len(provenance.strip()) <= 240:
+                raise EventValidationError("target_id_provenance is required and must be bounded.")
+        elif provenance is not None:
+            raise EventValidationError("target_id_provenance cannot be supplied without target_id.")
+
+        target_label = event.get("target_label")
+        if target_label is not None and (not isinstance(target_label, str) or len(target_label) > 160):
+            raise EventValidationError("target_label must be a string up to 160 characters.")
+
         metadata = event.get("metadata", {})
-        if not isinstance(metadata, dict) or (set(metadata) - ALLOWED_METADATA):
+        if not isinstance(metadata, dict) or (set(metadata) - ALLOWED_METADATA_LENGTHS.keys()):
             raise EventValidationError("metadata contains unsupported fields.")
         for key, value in metadata.items():
-            if not isinstance(value, str) or len(value) > 253:
+            if not isinstance(value, str) or len(value) > ALLOWED_METADATA_LENGTHS[key]:
                 raise EventValidationError(f"metadata.{key} must be a bounded string.")
-        clean = {
-            "event_id": str(event.get("event_id") or uuid.uuid4()),
+
+        return {
+            "event_id": event_id,
             "event_type": event["event_type"],
             "occurred_at": stamp.astimezone(timezone.utc).isoformat(),
             "platform": event["platform"],
             "source": event["source"],
             "source_app": event["source_app"].strip(),
             "consent_status": event["consent_status"],
-            "target_label": event.get("target_label"),
+            "target_label": target_label,
             "target_id": target_id,
             "target_id_provenance": provenance,
             "metadata": metadata,
         }
-        if clean["target_label"] is not None and (not isinstance(clean["target_label"], str) or len(clean["target_label"]) > 160):
-            raise EventValidationError("target_label must be a string up to 160 characters.")
-        if clean["target_id"] is not None and (not isinstance(clean["target_id"], str) or len(clean["target_id"]) > 256):
-            raise EventValidationError("target_id must be a string up to 256 characters.")
-        return clean
 
     def append(self, event: dict[str, Any]) -> dict[str, Any]:
         payload = self.validate_event(event)
