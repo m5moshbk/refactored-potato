@@ -16,8 +16,11 @@
 | Browser scope | active tab only; no broad host permission | implemented |
 | Browser export | local JSON export, no server upload | implemented |
 | Import idempotency | duplicate event IDs are skipped | implemented |
-| Pythonista iOS adapter | Python 3.10-compatible app-scoped events | implemented; CI pending |
-| Windows adapter | app-scoped Python UI event hooks | implemented; CI pending |
+| Pythonista iOS adapter | Python 3.10-compatible app-scoped events | implemented |
+| Windows adapter | app-scoped Python UI event hooks | implemented |
+| Speaker diarization | anonymous speaker labels in user-supplied audio | design only |
+| New-speaker candidate detection | measured precision/recall and uncertainty | design only |
+| Cross-recording speaker verification | separate opt-in and independent biometric review | not in current scope |
 | Native iOS Swift adapter | native SwiftUI integration | not implemented |
 | Real speech benchmark | labeled, consented audio corpus | not run |
 | Adapter authentication | source authentication and origin allowlists | not implemented |
