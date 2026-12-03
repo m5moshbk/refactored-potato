@@ -44,23 +44,25 @@ def _estimate_pitch(frame: list[float], sample_rate: int, min_hz: float, max_hz:
     max_lag = min(len(centered) // 2, int(sample_rate / min_hz))
     if max_lag <= min_lag:
         return None, 0.0
-    correlations = []
+    best_confidence, best_lag = -1.0, 0
     for lag in range(min_lag, max_lag + 1):
         left = centered[:-lag]
         right = centered[lag:]
         corr = sum(a * b for a, b in zip(left, right))
         norm = math.sqrt(sum(a * a for a in left) * sum(b * b for b in right))
-        correlations.append((corr / norm if norm else 0.0, lag))
-    confidence, best_lag = max(correlations)
-    if confidence < 0.55:
-        return None, confidence
-    return sample_rate / best_lag, confidence
+        confidence = corr / norm if norm else 0.0
+        if confidence > best_confidence:
+            best_confidence, best_lag = confidence, lag
+    if best_confidence < 0.55 or best_lag == 0:
+        return None, max(0.0, best_confidence)
+    return sample_rate / best_lag, best_confidence
 
 
 def analyze_wav(
     path: str | Path,
     *,
     max_bytes: int = 20 * 1024 * 1024,
+    max_duration_seconds: float = 30.0,
     min_pitch_hz: float = 60.0,
     max_pitch_hz: float = 400.0,
 ) -> dict:
@@ -86,6 +88,9 @@ def analyze_wav(
                 raise AudioValidationError("Only 8/16/24/32-bit PCM is supported.")
             if frames_count <= 0:
                 raise AudioValidationError("Audio file is empty.")
+            duration = frames_count / sample_rate
+            if duration > max_duration_seconds:
+                raise AudioValidationError(f"Audio duration exceeds {max_duration_seconds:g} seconds.")
             raw = wav.readframes(frames_count)
     except (wave.Error, EOFError) as exc:
         raise AudioValidationError("Invalid or unsupported WAV file.") from exc
@@ -97,18 +102,21 @@ def analyze_wav(
     peak = max(abs(x) for x in mono)
     rms = math.sqrt(sum(x * x for x in mono) / len(mono))
     clipped = sum(1 for x in mono if abs(x) >= 0.999)
-    frame_size = max(1, int(sample_rate * 0.040))
-    hop = max(1, int(sample_rate * 0.020))
-    pitches = []
-    confidences = []
-    for start in range(0, max(1, len(mono) - frame_size + 1), hop):
-        frame = mono[start:start + frame_size]
-        if len(frame) < frame_size:
-            break
-        pitch, confidence = _estimate_pitch(frame, sample_rate, min_pitch_hz, max_pitch_hz)
+
+    # Downsample only the pitch-analysis path to cap CPU cost; level metrics use original samples.
+    decimation = max(1, math.ceil(sample_rate / 8000))
+    pitch_rate = sample_rate / decimation
+    pitch_signal = mono[::decimation]
+    frame_size = max(1, int(pitch_rate * 0.040))
+    hop = frame_size
+    pitches, confidences = [], []
+    for start in range(0, len(pitch_signal) - frame_size + 1, hop):
+        frame = pitch_signal[start:start + frame_size]
+        pitch, confidence = _estimate_pitch(frame, int(pitch_rate), min_pitch_hz, max_pitch_hz)
         if pitch is not None:
             pitches.append(pitch)
             confidences.append(confidence)
+
     return {
         "filename": file_path.name,
         "duration_seconds": round(len(mono) / sample_rate, 4),
