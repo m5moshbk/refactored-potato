@@ -27,7 +27,7 @@
   }
 
   function onClick(event) {
-    if (!active || !(event.target instanceof Element)) return;
+    if (!active || !event.isTrusted || !(event.target instanceof Element)) return;
     if (event.target.closest("input, textarea, select, [contenteditable='true']")) return;
     const element = event.target.closest("a, button, [role='button'], input[type='button'], input[type='submit']");
     if (!element || element.matches("input")) return;
@@ -53,6 +53,7 @@
   }
 
   document.addEventListener("click", onClick, true);
+  window.addEventListener("pagehide", () => setActive(false), { once: true });
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message?.type === "SENSE_START") {
       setActive(true);
