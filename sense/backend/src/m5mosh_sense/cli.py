@@ -34,13 +34,19 @@ def main() -> None:
                 handle.write("\n")
             result = {"profile_saved": str(args.output), "raw_audio_saved": False}
     elif args.command == "verify":
-        result = EventLedger(args.db).verify()
+        db_path = Path(args.db).expanduser()
+        if not db_path.is_file():
+            parser.error(f"verify database does not exist: {db_path}")
+        result = EventLedger(db_path).verify()
     elif args.command == "import-events":
         result = import_events_file(args.path, EventLedger(args.db))
     elif args.command == "reveal-id":
         if not args.confirm_sensitive_output:
             parser.error("reveal-id requires --confirm-sensitive-output because it prints a sensitive identifier")
-        result = {"event_id": args.event_id, "target_id": EventLedger(args.db).reveal_target_id(args.event_id)}
+        db_path = Path(args.db).expanduser()
+        if not db_path.is_file():
+            parser.error(f"reveal-id database does not exist: {db_path}")
+        result = {"event_id": args.event_id, "target_id": EventLedger(db_path).reveal_target_id(args.event_id)}
     else:
         result = {"environment_variable": "SENSE_FIELD_ENCRYPTION_KEY",
                   "value": generate_field_encryption_key(),
