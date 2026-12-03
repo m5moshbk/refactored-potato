@@ -1,48 +1,25 @@
-# M5mOsH Nexus — سجل العمل
-آخر تحديث: 2026-10-13 (Asia/Riyadh)
+# M5mOsH Nexus — Public Change Log
 
-## الهدف
-مركز موحّد لفهرسة مشاريع M5mOsH، وروابط المعاينة والاستضافة ومستودعات المصدر، ثم تطويره تدريجيًا إلى لوحة متابعة تشغيلية موثوقة.
+**Updated:** 2026-12-03
 
-## سجل الإنجاز
+## Public project scope
+This repository provides a public-facing project index and selected source examples. This log intentionally excludes private repository names, hosting service identifiers, dashboard-internal URLs, deployment configuration, and workspace-only records.
 
-### 2026-10-12 — إنشاء النسخة الأولى
-- أنشئت واجهة عربية RTL متجاوبة في `index.html`.
-- أضيف بحث نصي وتصنيف بطاقات المشاريع، وروابط سريعة إلى Render وGitHub.
-- أضيفت بطاقات أولية لمشاريع وخدمات مسجلة في مساحة العمل.
-- أُنشئ commit: `a2b3fbb28833728c9c753c25d57141bca90b8f70`.
-- أنشئت خدمة Render ثابتة باسم `m5mosh-nexus`.
-- Service ID: `srv-db6mnhm7bikc73aj3pb0`.
-- المعاينة: https://m5mosh-nexus.onrender.com
-- لوحة Render: https://dashboard.render.com/static/srv-db6mnhm7bikc73aj3pb0
-- تم التحقق من أن أول نشر انتهى بحالة `live` وأن البناء والنشر نجحا في 2026-10-12 23:22:57 UTC.
+## Public-facing changes
+- Maintained the Arabic RTL project interface and public navigation.
+- Restricted public catalogs to public GitHub repositories.
+- Removed private project and service references from public-facing catalogs and dashboards.
+- Removed deployment inventory and internal operational findings from public documentation.
+- Kept public links to the Nexus repository and selected public previews only.
 
-### 2026-10-13 — تصحيح رابط وتوثيق المتابعة
-- راجعت رابط مستودع AUS Luxe؛ لم يكن متحققًا، لذلك استبدلته برابط قائمة مستودعات GitHub بدل عرض رابط تخميني.
-- commit: `81e87f44904de56bd6c2cc6578261ae60b0398f0`.
-- تأكدت من Render أن النشر الناتج عن هذا التعديل وصل إلى الحالة `live` في 2026-10-12 23:27:34 UTC.
-- أُنشئت مراجعة يومية بعنوان «مراجعة Nexus اليومية» لتقديم ملخص الإنجاز والعوائق والخطوة التالية؛ المراجعة المجدولة لا تعني أن تنفيذًا مستمرًا يجري في الخلفية بين مرات التشغيل.
+## Verification boundary
+- Repository file updates are committed to the default branch.
+- This document does not claim a live browser test, production health check, or full application integration test.
+- A public URL or successful deployment does not prove that every feature, API, database, or external integration is healthy.
 
-## الحالة الحالية
-- [x] حفظ الواجهة في GitHub.
-- [x] إنشاء خدمة Render.
-- [x] تأكيد نجاح أول نشر من سجل Render.
-- [ ] اختبار الصفحة من متصفح فعلي والتأكد من كل رابط.
-- [x] إزالة الرابط غير المتحقق منه لمستودع AUS Luxe واستبداله برابط قائمة المستودعات العامة.
-- [ ] توثيق جميع المشاريع والخدمات من مصدر موثوق، مع تمييز المعاينة عن الإنتاج.
-- [ ] إضافة سجل تغييرات قابل للتحديث في المشروع.
-- [ ] تحديد واجهات API وصلاحيات القراءة المطلوبة لمراقبة الحالة الفعلية.
-- [ ] إضافة تنبيهات للأعطال بعد التأكد من قناة الإشعارات والصلاحيات.
-- [ ] فصل بيانات العرض عن بيانات الأسرار وعدم تخزين أي مفاتيح داخل الواجهة.
+## Safety policy
+- Never commit API keys, bot tokens, passwords, database URLs, or private contact details.
+- Keep private repository inventories and hosting operations records in access-controlled storage.
+- Require explicit approval before changing production services, data, billing, or access controls.
 
-## قيود معروفة
-- اللوحة الحالية فهرس وروابط فقط؛ لا تعرض صحة الخدمات لحظيًا ولا تنفّذ نشرًا أو تغييرات إدارية.
-- لا تُعد عبارة "الرابط موجود" دليلًا على أن التطبيق خلفه يعمل.
-- لا تعتبر المهمة منجزة حتى يوجد دليل قابل للتحقق (نشر ناجح، فحص رابط، أو نتيجة أداة).
-- لا تضف بيانات نشاط أو منتجات أو روابط مستودعات غير مؤكدة على أنها حقائق.
-
-## سجل المهام التالية
-1. التحقق من استجابة رابط المعاينة.
-2. مراجعة جميع الروابط والبيانات داخل `index.html`.
-3. بناء قائمة مرجعية دقيقة للخدمات: الاسم، الرابط، المستودع، الفرع، النوع، آخر نشر، الحالة، آخر فحص.
-4. تصميم مراقبة قراءة فقط أولًا، مع موافقة صريحة قبل أي إجراء يغير النظام.
+© M5mOsH All Rights Reserved
