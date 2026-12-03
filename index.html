@@ -297,15 +297,10 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 </section>
 <section class="panel" style="margin:26px 0 14px;border-color:#61e4df35;background:linear-gradient(120deg,#101a2aee,#151426dd)">
  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
-  <div><span class="eyebrow">OPERATIONS SNAPSHOT · 13 OCT 2026</span><h2 style="margin:8px 0 6px;font-size:21px">لقطة تشغيلية للمنظومة</h2><p class="note" style="margin:0">جرد إعدادات النشر في Render — لا يُعد فحصًا حيًا لصحة كل وظيفة.</p></div>
-  <a class="btn primary" href="https://github.com/m5moshbk/refactored-potato/blob/main/PROJECT_AUDIT.md" target="_blank" rel="noreferrer">فتح تقرير المراجعة ↗</a>
+  <div><span class="eyebrow">PUBLIC CATALOG · 03 DEC 2026</span><h2 style="margin:8px 0 6px;font-size:21px">فهرس عام آمن</h2><p class="note" style="margin:0">تعرض هذه الصفحة المستودعات العامة فقط؛ بيانات البنية التحتية والمشاريع الخاصة غير منشورة هنا.</p></div>
+  <a class="btn primary" href="https://github.com/m5moshbk/refactored-potato/blob/main/PROJECT_AUDIT.md" target="_blank" rel="noreferrer">سياسة الفهرس العام ↗</a>
  </div>
- <div class="stats" style="margin:18px 0 0;grid-template-columns:repeat(3,minmax(0,1fr))">
-  <div class="stat"><b>16</b><span>خدمة ضمن الجرد</span></div>
-  <div class="stat"><b style="color:var(--gold)">2</b><span>خدمتان معلّقتان يدويًا</span></div>
-  <div class="stat"><b style="color:#ff9f9f">1</b><span>نشر فاشل ضمن الخدمات المعلّقة</span></div>
- </div>
- <p class="note" style="margin:12px 0 0">الأولوية التالية: فحص التشغيل الفعلي، إعدادات قواعد البيانات، تسجيل الدخول، نقاط الصحة، وحماية واجهات الإدارة. لن تُفتح الصلاحيات الحساسة بشكل شامل.</p>
+ <p class="note" style="margin:12px 0 0">لا تعرض هذه الواجهة جرد خدمات الاستضافة أو حالات النشر أو تفاصيل التشغيل الداخلية. تُدار تلك المعلومات في مساحة خاصة محمية.</p>
 </section>
 <div class="two"><section class="panel"><h3>مراكز العمل السريعة</h3><a class="linkrow" href="https://dashboard.render.com/" target="_blank" rel="noreferrer"><span>Render · الخدمات والنشر</span><span>فتح ↗</span></a><a class="linkrow" href="https://github.com/m5moshbk" target="_blank" rel="noreferrer"><span>GitHub · المستودعات والكود</span><span>فتح ↗</span></a><a class="linkrow" href="https://m5mosh-final-portfolio-preview.onrender.com" target="_blank" rel="noreferrer"><span>المعاينة الرئيسية الحالية</span><span>فتح ↗</span></a><p class="note">هذه الروابط تفتح الخدمات الخارجية؛ لا تنفّذ اللوحة تغييرات على الأنظمة أو عمليات نشر نيابةً عنك.</p></section><section class="panel"><h3>سجل المراجعة</h3><ul class="audit"><li><span class="dot"></span><span><b>تسجيل الاسم</b><br><span class="muted">M5mOsH Nexus — مركز إدارة منظومة المشاريع الرقمية</span></span></li><li><span class="dot"></span><span><b>إضافة فهرس المشاريع</b><br><span class="muted">روابط معاينة واستضافة ومستودعات معروفة</span></span></li><li><span class="dot"></span><span><b>حالة النسخة</b><br><span class="muted">واجهة أولية ثابتة؛ لا يوجد حتى الآن ربط آلي بواجهات API أو فحص حي لكل خدمة.</span></span></li></ul></section></div>
 
@@ -868,7 +863,7 @@ status.textContent='تم فتح مساحة التحكم تلقائيًا. اخت
   const rows=(projects.repositories||[]).filter(r=>(r.name+' '+r.fullName+' '+r.description).toLowerCase().includes(q));
   const local=(projects.localProjects||[]).filter(r=>(r.name+' '+r.description).toLowerCase().includes(q));
   const total=rows.length+local.length;
-  return '<div class="nx-catalog-summary"><span>'+rows.length+' مستودع مطابق</span><span>'+local.length+' سجل مشروع محلي</span><span>'+services.length+' خدمة مرتبطة</span></div><div class="nx-sheet-grid">'+rows.map(r=>{
+  return '<div class="nx-catalog-summary"><span>'+rows.length+' مستودع مطابق</span><span>'+local.length+' سجل مشروع محلي غير منشور</span><span>بيانات الخدمات الداخلية محمية</span></div><div class="nx-sheet-grid">'+rows.map(r=>{
    const count=r.scriptCount??'—';
    const state=r.scriptScanStatus==='empty_repository'?'مستودع فارغ':r.scriptScanStatus==='access_blocked'?'الوصول محجوب':r.scriptScanStatus==='complete'?'مفهرس':'لم يُفحص';
    return '<article class="nx-asset-card"><strong>'+esc(r.name)+'</strong><p>'+esc(r.description)+'</p><div class="nx-asset-meta"><span class="nx-asset-pill">'+esc(r.visibility)+'</span><span class="nx-asset-pill">'+esc(r.defaultBranch)+'</span><span class="nx-asset-pill">'+esc(state)+'</span><span class="nx-asset-pill">'+esc(count)+' سكريبت</span></div><div class="nx-asset-actions"><a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></article>'
