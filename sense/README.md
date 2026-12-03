@@ -1,64 +1,67 @@
 # M5mOsH SENSE
-**Digital Interaction & Voice Signal Intelligence** · Foundation `0.1.0`
+**محرك استخبارات التفاعلات وتحليل الإشارات الصوتية** · الإصدار 0.1.0
 
-Owner: **M5mOsH**  
-Status: Isolated development branch — local-first foundation  
-Rights: © M5mOsH All Rights Reserved
+**المالك:** M5mOsH  
+**الحالة:** أساس هندسي أولي على فرع تطوير معزول  
+**المنهج:** Local-First · Evidence-Driven · Consent-Gated  
+**الحقوق:** © M5mOsH All Rights Reserved
 
-## Purpose
-SENSE is a cross-platform foundation for (1) recording explicitly authorized interaction events exposed by an application or approved integration, and (2) measuring non-identifying audio signal characteristics such as duration, RMS level, clipping, and estimated fundamental frequency (F0/Pitch).
+## الهدف
+يبني SENSE طبقتين مستقلتين:
+1. **Interaction Intelligence:** تسجيل أحداث التفاعل التي يصدرها التطبيق نفسه أو تكامل مصرح به، مع حفظ مصدر الحدث ووقت حدوثه ومصدر المعرّف.
+2. **Voice Signal Intelligence:** تحليل خصائص الإشارة الصوتية محلياً، مثل المدة ومستوى RMS والذروة والتقطيع وطبقة الصوت الأساسية المقدّرة (F0/Pitch).
 
-It is designed to complement **M5mOsH Voice Nexus / صدى الحرف**, not duplicate or silently replace it.
+SENSE يكمل **M5mOsH Voice Nexus / صدى الحرف** ولا يستبدله ولا يكرر وظائفه دون مراجعة.
 
-## Implemented in this foundation
-- SQLite append-only event ledger with a SHA-256 hash chain.
-- Fail-closed consent gate for event ingestion.
-- Identifier provenance requirement when a target account/user ID is supplied.
-- WAV PCM signal analyzer (8/16/24/32-bit PCM, mono/stereo).
-- F0 estimate using windowed autocorrelation; reports no estimate for unvoiced/low-confidence frames.
-- CLI for event-ledger verification and WAV analysis.
-- Standard-library tests.
+## المنفذ في هذه النسخة
+- سجل أحداث SQLite مع سلسلة تجزئة SHA-256 مترابطة (Hash Chain).
+- رفض الأحداث التي لا تملك أساس موافقة/صلاحية واضحاً.
+- اشتراط مصدر موثق عند تسجيل \`target_id\`؛ لا يخترع النظام معرفات.
+- تحليل WAV PCM محلياً: 8/16/24/32-bit، أحادي أو ثنائي القناة.
+- قياس RMS وdBFS والذروة ونسبة العينات المقصوصة.
+- تقدير F0 باستخدام Autocorrelation بإطارات قصيرة، مع تجنب اختيار التوافقيات الفرعية قدر الإمكان.
+- واجهة أوامر CLI للتحليل والتحقق من سلامة السجل.
+- اختبارات معيارية اصطناعية ضمن المستودع.
 
-## Explicit non-goals
-- No global click/key logging or cross-app surveillance.
-- No hidden/background microphone recording.
-- No scraping of private account IDs or bypassing app/OS permissions.
-- No speaker identity matching, biometric enrollment, voiceprint database, or identity claims.
-- No audio upload or raw-audio persistence.
-- Pitch, timbre, or spectral similarity must not be treated as proof of identity.
+## الحدود الصريحة
+- لا مراقبة عامة للنقرات أو ضغطات المفاتيح عبر التطبيقات.
+- لا تسجيل ميكروفون خفي أو في الخلفية دون إجراء ظاهر وموافقة.
+- لا تجاوز لصلاحيات iOS أو Windows أو المتصفح أو التطبيقات.
+- لا استنتاج لهوية حساب عند غياب ID موثق.
+- لا تسجيل صوت خام داخل قاعدة الأحداث ولا رفع تلقائي للصوت.
+- لا مطابقة هوية متحدث أو إنشاء بصمة بيومترية في هذه النسخة.
+- طبقة الصوت أو التشابه الطيفي ليست دليلاً على هوية شخص.
 
-## Requirements
-- Python 3.11+
-- Core implementation uses Python standard library only.
+## التشغيل المحلي
+يتطلب Python 3.11+ ولا يحتاج اعتماديات خارجية في النواة الحالية.
 
-## Quick start
-```bash
+\`\`\`bash
 cd sense/backend
 python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -e .
 python -m unittest discover -s tests -v
-```
+\`\`\`
 
-## Analyze a local WAV file
-```bash
+### تحليل ملف صوتي محلي
+\`\`\`bash
 python -m m5mosh_sense analyze path/to/consented-sample.wav
-```
-The analyzer reads the file locally and returns measurements; it does not copy or upload the recording.
+\`\`\`
+يقرأ الملف محلياً ويعيد القياسات دون نسخه أو رفعه.
 
-## Verify an event ledger
-```bash
+### التحقق من سجل الأحداث
+\`\`\`bash
 python -m m5mosh_sense verify --db ./sense-events.sqlite3
-```
+\`\`\`
 
-## Cross-platform adapter roadmap
-- **iOS:** Swift app-scoped events and user-initiated microphone capture only; OS permissions remain authoritative.
-- **Windows:** app-scoped integration; no global keylogger or covert capture.
-- **Web:** browser extension limited to user-granted host permissions.
-- All adapters must preserve event source, timestamp, consent state, and identifier provenance.
+## خطة المنصات
+- **iOS:** أحداث داخل التطبيق نفسه، والتقاط صوت بدأه المستخدم مع أذونات النظام.
+- **Windows:** تكاملات ضمن التطبيق/العملية المصرح بها؛ لا Keylogging عام.
+- **Web:** Browser Extension بصلاحيات Host محددة وواضحة للمستخدم.
+- جميع الموصلات يجب أن تحفظ مصدر الحدث والتوقيت وحالة الموافقة وأصل المعرّف.
 
-## Voice Nexus relationship
-Voice Nexus already contains authentication, accessibility, browser speech, and an earlier audio-hash prototype. That earlier SHA-256 file equality is not speaker recognition. SENSE keeps signal analysis and event evidence separate. Any future speaker diarization or consent-based speaker verification must be a separate, independently reviewed capability with validated datasets, anti-spoof testing, measured FAR/FRR, revocation, retention, and deletion controls.
+## العلاقة مع Voice Nexus
+يوجد في Voice Nexus نموذج سابق يحسب SHA-256 لبايتات الملف الصوتي ويقارن تطابق الملف. هذا ليس تعرّفاً بيومترياً على المتحدث. يبقي SENSE تحليل الإشارة وسجل الأحداث منفصلين. أي عمل مستقبلي على Speaker Diarization أو Speaker Verification يحتاج بيانات موافق عليها، ومراجعة خصوصية/قانونية، واختبارات Anti-Spoofing، وقياس FAR/FRR، وإجراءات سحب الموافقة والحذف والاحتفاظ.
 
 © M5mOsH All Rights Reserved
