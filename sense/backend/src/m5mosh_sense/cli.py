@@ -20,6 +20,10 @@ def main() -> None:
     importer = sub.add_parser("import-events", help="Import a local SENSE Browser Adapter export")
     importer.add_argument("path")
     importer.add_argument("--db", default="./sense-events.sqlite3")
+    reveal = sub.add_parser("reveal-id", help="Reveal one encrypted account ID locally")
+    reveal.add_argument("event_id")
+    reveal.add_argument("--db", default="./sense-events.sqlite3")
+    reveal.add_argument("--confirm-sensitive-output", action="store_true")
     sub.add_parser("keygen", help="Generate a 256-bit field-encryption key")
     args = parser.parse_args()
     if args.command == "analyze":
@@ -33,6 +37,10 @@ def main() -> None:
         result = EventLedger(args.db).verify()
     elif args.command == "import-events":
         result = import_events_file(args.path, EventLedger(args.db))
+    elif args.command == "reveal-id":
+        if not args.confirm_sensitive_output:
+            parser.error("reveal-id requires --confirm-sensitive-output because it prints a sensitive identifier")
+        result = {"event_id": args.event_id, "target_id": EventLedger(args.db).reveal_target_id(args.event_id)}
     else:
         result = {"environment_variable": "SENSE_FIELD_ENCRYPTION_KEY",
                   "value": generate_field_encryption_key(),

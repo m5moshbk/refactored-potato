@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
-from .security import SensitiveFieldError, encrypt_identifier
+from .security import SensitiveFieldError, decrypt_identifier, encrypt_identifier
 
 ALLOWED_EVENT_TYPES = {"click", "navigation", "account_reference", "custom"}
 ALLOWED_PLATFORMS = {"ios", "windows", "web", "backend"}
@@ -109,6 +109,8 @@ class EventLedger:
 
         target_id = event.get("target_id")
         provenance = event.get("target_id_provenance")
+        if event["event_type"] == "account_reference" and target_id is None:
+            raise EventValidationError("account_reference events require a target_id.")
         if target_id is not None:
             if not isinstance(target_id, str) or not 1 <= len(target_id) <= 256:
                 raise EventValidationError("target_id must be a string between 1 and 256 characters.")
@@ -172,6 +174,20 @@ class EventLedger:
         with self._connect() as conn:
             row = conn.execute("SELECT 1 FROM events WHERE event_id = ? LIMIT 1", (event_id,)).fetchone()
         return row is not None
+
+    def reveal_target_id(self, event_id: str) -> str:
+        with self._connect() as conn:
+            row = conn.execute("SELECT payload_json FROM events WHERE event_id = ?", (event_id,)).fetchone()
+        if row is None:
+            raise EventValidationError("Unknown event_id.")
+        payload = json.loads(row["payload_json"])
+        ciphertext = payload.get("target_id_ciphertext")
+        if not ciphertext:
+            raise EventValidationError("This event has no encrypted target_id.")
+        try:
+            return decrypt_identifier(ciphertext, event_id)
+        except SensitiveFieldError as exc:
+            raise EventValidationError(str(exc)) from exc
 
     def verify(self) -> dict[str, Any]:
         expected_previous = GENESIS_HASH
