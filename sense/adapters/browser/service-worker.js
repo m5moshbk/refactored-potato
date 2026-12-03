@@ -2,12 +2,6 @@ const STORAGE_KEY = "m5mosh_sense_events";
 const MAX_EVENTS = 5000;
 let storageWriteQueue = Promise.resolve();
 
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.status === "loading") {
-    chrome.action.setBadgeText({ text: "", tabId }).catch(() => {});
-    chrome.action.setTitle({ title: "M5mOsH SENSE — capture off", tabId }).catch(() => {});
-  }
-});
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message.type !== "string") return false;
