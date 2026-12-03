@@ -179,7 +179,7 @@ def analyze_wav(
         "rms": round(rms, 6),
         "rms_dbfs": round(20 * math.log10(max(rms, 1e-12)), 2),
         "peak": round(peak, 6),
-        "clipped_sample_ratio": round(clipped / len(mono), 6),
+        "clipped_sample_ratio": round(clipped / sample_count, 6),
         "pitch_median_hz": round(statistics.median(pitches), 2) if pitches else None,
         "pitch_min_hz": round(pitch_min, 2) if pitch_min is not None else None,
         "pitch_max_hz": round(pitch_max, 2) if pitch_max is not None else None,
