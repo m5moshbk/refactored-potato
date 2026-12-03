@@ -13,7 +13,7 @@
 | Windows adapter | app-scoped events | not implemented |
 | Browser extension | explicit host permissions | not implemented |
 | Authentication | adapter/API identity and authorization | not implemented |
-| Signed checkpoints | protected signing key + immutable backup | not implemented |
+| ID field encryption | encrypted target_id at rest with managed key | not implemented — synthetic IDs only |\n| Retention/deletion | bounded retention and verified deletion workflow | not implemented |\n| Signed checkpoints | protected signing key + immutable backup | not implemented |
 
 ## Acceptance boundary
 Passing unit tests establishes only the tested local-core behaviors. It does not establish speaker recognition, production security, legal compliance, or platform-wide event capture.
