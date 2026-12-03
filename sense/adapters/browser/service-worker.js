@@ -4,6 +4,17 @@ const MAX_EVENTS = 5000;
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message.type !== "string") return false;
 
+  if (message.type === "SENSE_CAPTURE_STATE") {
+    if (!sender.tab?.id || !sender.url || typeof message.active !== "boolean") return false;
+    const badge = message.active ? "ON" : "";
+    Promise.all([
+      chrome.action.setBadgeText({ text: badge, tabId: sender.tab.id }),
+      chrome.action.setBadgeBackgroundColor({ color: message.active ? "#b45309" : "#334155", tabId: sender.tab.id }),
+      chrome.action.setTitle({ title: message.active ? "M5mOsH SENSE — capture active in this tab" : "M5mOsH SENSE — capture off", tabId: sender.tab.id })
+    ]).then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+
   if (message.type === "SENSE_CAPTURE_EVENT") {
     if (!sender.tab || !sender.url || !message.event) return false;
     let page;

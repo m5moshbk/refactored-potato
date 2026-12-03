@@ -10,6 +10,11 @@
     return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
   }
 
+  function setActive(value) {
+    active = value;
+    chrome.runtime.sendMessage({ type: "SENSE_CAPTURE_STATE", active }).catch(() => {});
+  }
+
   function safeLabel(element) {
     const raw = element.getAttribute("aria-label") ||
       element.getAttribute("title") ||
@@ -50,10 +55,10 @@
   document.addEventListener("click", onClick, true);
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message?.type === "SENSE_START") {
-      active = true;
+      setActive(true);
       sendResponse({ active });
     } else if (message?.type === "SENSE_STOP") {
-      active = false;
+      setActive(false);
       sendResponse({ active });
     } else if (message?.type === "SENSE_STATE") {
       sendResponse({ active });
