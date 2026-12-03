@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
+from .security import SensitiveFieldError, encrypt_identifier
+
 ALLOWED_EVENT_TYPES = {"click", "navigation", "account_reference", "custom"}
 ALLOWED_PLATFORMS = {"ios", "windows", "web", "backend"}
 ALLOWED_SOURCES = {"in_app", "approved_connector", "browser_extension", "platform_api"}
@@ -112,6 +114,8 @@ class EventLedger:
                 raise EventValidationError("target_id must be a string between 1 and 256 characters.")
             if not isinstance(provenance, str) or not 1 <= len(provenance.strip()) <= 240:
                 raise EventValidationError("target_id_provenance is required and must be bounded.")
+            if event["consent_status"] != "authorized":
+                raise EventValidationError("A real account identifier requires explicit authorization.")
         elif provenance is not None:
             raise EventValidationError("target_id_provenance cannot be supplied without target_id.")
 
@@ -142,6 +146,16 @@ class EventLedger:
 
     def append(self, event: dict[str, Any]) -> dict[str, Any]:
         payload = self.validate_event(event)
+        if payload["target_id"] is not None:
+            try:
+                protected = encrypt_identifier(payload["target_id"], payload["event_id"])
+            except SensitiveFieldError as exc:
+                raise EventValidationError(str(exc)) from exc
+            payload["target_id"] = None
+            payload["target_id_ciphertext"] = protected["ciphertext"]
+            payload["target_id_fingerprint"] = protected["fingerprint"]
+            payload["target_id_encryption"] = protected["algorithm"]
+
         canonical = self._canonical(payload)
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")

@@ -1,8 +1,10 @@
 import math
+import os
 import tempfile
 import unittest
 import wave
 from pathlib import Path
+from unittest.mock import patch
 
 from m5mosh_sense.audio import analyze_wav
 from m5mosh_sense.ledger import EventLedger, EventValidationError
@@ -54,9 +56,35 @@ class LedgerTests(unittest.TestCase):
 
     def test_target_id_requires_provenance(self):
         event = self.sample()
-        event["target_id"] = "account-42"
+        event["target_id"] = "synthetic-account-42"
         with self.assertRaises(EventValidationError):
             self.ledger.append(event)
+
+    def test_real_target_id_requires_encryption_key(self):
+        event = self.sample()
+        event["target_id"] = "synthetic-account-42"
+        event["target_id_provenance"] = "synthetic-test-fixture"
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaises(EventValidationError):
+                self.ledger.append(event)
+
+    def test_target_id_is_encrypted_before_storage(self):
+        event = self.sample()
+        event["event_type"] = "account_reference"
+        event["target_id"] = "synthetic-account-42"
+        event["target_id_provenance"] = "synthetic-test-fixture"
+        key = "eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHg"
+        with patch.dict(os.environ, {"SENSE_FIELD_ENCRYPTION_KEY": key}):
+            saved = self.ledger.append(event)
+        self.assertIsNone(saved["target_id"])
+        self.assertEqual(saved["target_id_encryption"], "AES-256-GCM+HMAC-SHA256")
+        self.assertEqual(len(saved["target_id_fingerprint"]), 64)
+        self.assertNotIn("synthetic-account-42", str(saved))
+        with self.ledger._connect() as conn:
+            stored = conn.execute("SELECT payload_json FROM events").fetchone()[0]
+        self.assertNotIn("synthetic-account-42", stored)
+        self.assertIn("target_id_ciphertext", stored)
+        self.assertTrue(self.ledger.verify()["valid"])
 
     def test_append_and_verify(self):
         first = self.ledger.append(self.sample())

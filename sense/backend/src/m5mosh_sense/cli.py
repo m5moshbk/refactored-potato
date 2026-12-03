@@ -4,6 +4,7 @@ import argparse
 import json
 from .audio import analyze_wav
 from .ledger import EventLedger
+from .security import generate_field_encryption_key
 
 
 def main() -> None:
@@ -13,11 +14,16 @@ def main() -> None:
     audio.add_argument("path")
     verify = sub.add_parser("verify", help="Verify the local event hash chain")
     verify.add_argument("--db", default="./sense-events.sqlite3")
+    sub.add_parser("keygen", help="Generate a 256-bit field-encryption key")
     args = parser.parse_args()
     if args.command == "analyze":
         result = analyze_wav(args.path)
-    else:
+    elif args.command == "verify":
         result = EventLedger(args.db).verify()
+    else:
+        result = {"environment_variable": "SENSE_FIELD_ENCRYPTION_KEY",
+                  "value": generate_field_encryption_key(),
+                  "instruction": "Store this value in a trusted secret manager; never commit it."}
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
