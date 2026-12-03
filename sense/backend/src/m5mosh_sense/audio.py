@@ -44,18 +44,24 @@ def _estimate_pitch(frame: list[float], sample_rate: int, min_hz: float, max_hz:
     max_lag = min(len(centered) // 2, int(sample_rate / min_hz))
     if max_lag <= min_lag:
         return None, 0.0
-    best_confidence, best_lag = -1.0, 0
+    correlations = []
     for lag in range(min_lag, max_lag + 1):
         left = centered[:-lag]
         right = centered[lag:]
         corr = sum(a * b for a, b in zip(left, right))
         norm = math.sqrt(sum(a * a for a in left) * sum(b * b for b in right))
-        confidence = corr / norm if norm else 0.0
-        if confidence > best_confidence:
-            best_confidence, best_lag = confidence, lag
-    if best_confidence < 0.55 or best_lag == 0:
-        return None, max(0.0, best_confidence)
-    return sample_rate / best_lag, best_confidence
+        correlations.append(corr / norm if norm else 0.0)
+
+    # Prefer the earliest strong local peak to avoid selecting a multiple of
+    # the true period (a common octave/subharmonic error in raw autocorrelation).
+    global_peak = max(correlations)
+    threshold = max(0.55, global_peak * 0.85)
+    for index in range(1, len(correlations) - 1):
+        current = correlations[index]
+        if current >= threshold and current >= correlations[index - 1] and current >= correlations[index + 1]:
+            best_lag = min_lag + index
+            return sample_rate / best_lag, current
+    return None, max(0.0, global_peak)
 
 
 def analyze_wav(
