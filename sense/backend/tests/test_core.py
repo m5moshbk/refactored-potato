@@ -129,6 +129,29 @@ class LedgerTests(unittest.TestCase):
             conn.execute("UPDATE events SET payload_json='{}' WHERE sequence=1")
         self.assertFalse(self.ledger.verify()["valid"])
 
+    def test_indexed_event_id_tampering_is_detected(self):
+        self.ledger.append(self.sample())
+        with self.ledger._connect() as conn:
+            conn.execute("UPDATE events SET event_id='evt-tampered-0001' WHERE sequence=1")
+        result = self.ledger.verify()
+        self.assertFalse(result["valid"])
+        self.assertEqual(result["reason"], "indexed_field_mismatch")
+
+    def test_in_memory_database_remains_available_between_connections(self):
+        ledger = EventLedger(":memory:")
+        event = self.sample()
+        ledger.append(event)
+        self.assertTrue(ledger.contains_event_id(event["event_id"]))
+        self.assertTrue(ledger.verify()["valid"])
+
+    def test_import_rejects_empty_event_id(self):
+        export_path = Path(self.db.parent) / "bad-export.json"
+        event = self.sample()
+        event["event_id"] = ""
+        export_path.write_text(json.dumps({"schema_version": 1, "events": [event]}), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            import_events_file(export_path, self.ledger)
+
 
 class AudioTests(unittest.TestCase):
     def test_pitch_estimate_for_sine_fixture(self):
@@ -142,6 +165,35 @@ class AudioTests(unittest.TestCase):
             self.assertGreaterEqual(result["pitch_max_hz"], result["pitch_min_hz"])
             self.assertFalse(result["identity_inference"])
             self.assertFalse(result["raw_audio_persisted"])
+
+    def test_opposite_phase_stereo_is_not_cancelled(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "stereo.wav"
+            frames = bytearray()
+            rate = 16000
+            for n in range(int(0.6 * rate)):
+                value = int(0.35 * 32767 * math.sin(2 * math.pi * 220.0 * n / rate))
+                frames.extend(value.to_bytes(2, "little", signed=True))
+                frames.extend((-value).to_bytes(2, "little", signed=True))
+            with wave.open(str(path), "wb") as wav:
+                wav.setnchannels(2)
+                wav.setsampwidth(2)
+                wav.setframerate(rate)
+                wav.writeframes(frames)
+            result = analyze_wav(path)
+            self.assertGreater(result["rms"], 0.1)
+            self.assertAlmostEqual(result["pitch_median_hz"], 220.0, delta=4.0)
+
+    def test_positive_full_scale_8_bit_samples_count_as_clipped(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "clipped-8bit.wav"
+            with wave.open(str(path), "wb") as wav:
+                wav.setnchannels(1)
+                wav.setsampwidth(1)
+                wav.setframerate(8000)
+                wav.writeframes(bytes([255] * 800))
+            result = analyze_wav(path)
+            self.assertEqual(result["clipped_sample_ratio"], 1.0)
 
     def test_empty_file_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
