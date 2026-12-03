@@ -1,5 +1,13 @@
 const STORAGE_KEY = "m5mosh_sense_events";
 const MAX_EVENTS = 5000;
+let storageWriteQueue = Promise.resolve();
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (changeInfo.status === "loading") {
+    chrome.action.setBadgeText({ text: "", tabId }).catch(() => {});
+    chrome.action.setTitle({ title: "M5mOsH SENSE — capture off", tabId }).catch(() => {});
+  }
+});
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message.type !== "string") return false;
@@ -30,12 +38,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       typeof event.occurred_at !== "string"
     ) return false;
 
-    chrome.storage.local.get([STORAGE_KEY]).then((stored) => {
+    storageWriteQueue = storageWriteQueue.then(async () => {
+      const stored = await chrome.storage.local.get([STORAGE_KEY]);
       const events = Array.isArray(stored[STORAGE_KEY]) ? stored[STORAGE_KEY] : [];
       events.push(event);
-      const bounded = events.slice(-MAX_EVENTS);
-      return chrome.storage.local.set({ [STORAGE_KEY]: bounded });
-    }).then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
+      await chrome.storage.local.set({ [STORAGE_KEY]: events.slice(-MAX_EVENTS) });
+    });
+    storageWriteQueue.then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
     return true;
   }
 
