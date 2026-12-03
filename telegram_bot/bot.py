@@ -359,13 +359,12 @@ def remember_explicit_project_context(chat_id, user_text):
         kind = "decision"
     elif re.search(r"(الخطوة التالية|الخطوة القادمة|خطوة التنفيذ|نفذ المرحلة|أنجزنا خطوة|تم تنفيذ)", value):
         kind = "step"
-    elif re.search(r"(مشروع|مستودع|خدمة Render|SADA STORE|Sawa Play Monitor|Elite Console|Nexus)", value, re.I):
+    elif re.search(r"(مشروع|مستودع|خدمة Render|Nexus)", value, re.I):
         kind = "project"
     if not kind:
         return
     project = "عام"
-    for candidate in ("M5mOsH Nexus", "Nexus", "صَدَى", "SADA STORE", "Elite Console X",
-                      "Sawa Play Monitor", "Mailer Inbox", "Tamara", "Tabby"):
+    for candidate in ("M5mOsH Nexus", "Nexus", "Tamara", "Tabby"):
         if candidate.casefold() in value.casefold():
             project = candidate
             break
@@ -766,9 +765,7 @@ def overview():
 
 
 def project_summary():
-    names = {"SADA", "Sawa-Play-Monitor", "m5moshbk-Elite-Console-X",
-             "super-duper-octo-adventure", "Tamara-Business-Site",
-             "refactored-potato", "bizweb-platform", "Crispy-Seeka"}
+    names = {"Tamara-Business-Site", "refactored-potato", "rouat-aljory", "Jizan1448-site", "Sentinel-Brain"}
     chosen = [r for r in repos() if r.get("name") in names]
     parts = ["🚀 المشاريع الأساسية — الوصف لا يعني تحققًا وظيفيًا"]
     parts.extend(repo_card(r) for r in chosen[:5])
@@ -885,7 +882,7 @@ def on_callback(chat_id, message_id, data):
     elif data == "projects":
         edit(chat_id, message_id, project_summary(), [[button("🏠 القائمة الرئيسية", "menu")]])
     elif data == "search_help":
-        edit(chat_id, message_id, "🔎 البحث\nأرسل: /search كلمة\nمثال: /search SADA\nيبحث في أسماء المستودعات وأغراضها وتصنيفاتها وخدمات Render.",
+        edit(chat_id, message_id, "🔎 البحث\nأرسل: /search كلمة\nمثال: /search Nexus\nيبحث في أسماء المستودعات وأغراضها وتصنيفاتها وخدمات Render.",
              [[button("🏠 القائمة الرئيسية", "menu")]])
     elif data == "about":
         edit(chat_id, message_id, "M5mOsH Nexus — فهرس للمشاريع والمستودعات والخدمات.\nالبوت للقراءة فقط ولا ينشر أو يحذف أو يغيّر الإعدادات. بيانات الخدمات في الكتالوج قد لا تكون محدثة لحظيًا.",
@@ -1850,10 +1847,6 @@ a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1
 <div class="section-head"><div><h2>المشاريع الرئيسية</h2><p>روابط مباشرة للمستودعات — فتح الرابط لا يعني أن كل وظيفة منشورة أو مكتملة.</p></div><input id="project-search" class="search" type="search" placeholder="ابحث عن مشروع…" aria-label="ابحث عن مشروع"></div>
 <div class="projects" id="project-grid">
 <a class="project" data-search="nexus مركز المشاريع github render telegram" href="https://github.com/m5moshbk/refactored-potato" target="_blank" rel="noreferrer"><div class="project-head"><span class="picon">⌘</span><span class="pill">المركز الحالي</span></div><h3>M5mOsH Nexus</h3><p>فهرس المستودعات وخدمات Render وواجهة بوت تيليجرام.</p><span class="plink">فتح المستودع ↗</span></a>
-<a class="project" data-search="sada صدى ذاكرة مساعد pythonista" href="https://github.com/m5moshbk/SADA" target="_blank" rel="noreferrer"><div class="project-head"><span class="picon">◉</span><span class="pill">مساعد ذكي</span></div><h3>صَدَى · SADA</h3><p>مشروع مساعد وأدوات تشخيص؛ استمرارية الذاكرة تحتاج تحققًا منفصلًا.</p><span class="plink">فتح المستودع ↗</span></a>
-<a class="project" data-search="sada store متجر تجارة دفع" href="https://github.com/m5moshbk" target="_blank" rel="noreferrer"><div class="project-head"><span class="picon">▣</span><span class="pill">تجارة رقمية</span></div><h3>SADA STORE</h3><p>مسار المتجر الرقمي؛ راجع المستودع والنشر قبل اعتماد حالة الدفع.</p><span class="plink">عرض مستودعات المالك ↗</span></a>
-<a class="project" data-search="elite console x لوحة ادارة" href="https://github.com/m5moshbk/m5moshbk-Elite-Console-X" target="_blank" rel="noreferrer"><div class="project-head"><span class="picon">▤</span><span class="pill">لوحة أدوات</span></div><h3>Elite Console X</h3><p>لوحة إدارة؛ يلزم فحص المصادقة والإعدادات قبل اعتبارها جاهزة للإنتاج.</p><span class="plink">فتح المستودع ↗</span></a>
-<a class="project" data-search="sawa play monitor مراقبة تقارير" href="https://github.com/m5moshbk/Sawa-Play-Monitor" target="_blank" rel="noreferrer"><div class="project-head"><span class="picon">⌁</span><span class="pill">مراقبة</span></div><h3>Sawa Play Monitor</h3><p>لوحة أحداث وتقارير؛ صحة الموقع لا تثبت اتصال المصدر الخارجي.</p><span class="plink">فتح المستودع ↗</span></a>
 <a class="project" data-search="tamara tabby mailer inbox تسويق اعمال" href="https://github.com/m5moshbk" target="_blank" rel="noreferrer"><div class="project-head"><span class="picon">✳</span><span class="pill">خدمات الأعمال</span></div><h3>Mailer Inbox · Tamara · Tabby</h3><p>مسارات تسويق وتكاملات أعمال؛ حالة كل تكامل تُراجع على حدة.</p><span class="plink">عرض مستودعات المالك ↗</span></a>
 </div><div class="empty" id="empty-state">ما لقينا مشروعًا بهذا الاسم.</div>
 </section>
