@@ -64,6 +64,33 @@ def _estimate_pitch(frame: list[float], sample_rate: int, min_hz: float, max_hz:
     return None, max(0.0, global_peak)
 
 
+def _anti_alias_decimate(signal: list[float], factor: int) -> list[float]:
+    """Windowed-sinc low-pass filtering before integer decimation."""
+    if factor <= 1:
+        return signal[:]
+    radius = 6 * factor
+    cutoff = 0.45 / factor
+    kernel = []
+    for offset in range(-radius, radius + 1):
+        if offset == 0:
+            sinc = 2.0 * cutoff
+        else:
+            sinc = math.sin(2.0 * math.pi * cutoff * offset) / (math.pi * offset)
+        window = 0.54 + 0.46 * math.cos(math.pi * offset / radius)
+        kernel.append(sinc * window)
+    output = []
+    for center in range(0, len(signal), factor):
+        weighted = 0.0
+        weight_sum = 0.0
+        for index, weight in enumerate(kernel):
+            source_index = center + index - radius
+            if 0 <= source_index < len(signal):
+                weighted += signal[source_index] * weight
+                weight_sum += weight
+        output.append(weighted / weight_sum if weight_sum else signal[center])
+    return output
+
+
 def analyze_wav(
     path: str | Path,
     *,
@@ -102,17 +129,30 @@ def analyze_wav(
         raise AudioValidationError("Invalid or unsupported WAV file.") from exc
 
     interleaved = _decode_pcm(raw, width)
-    mono = [sum(interleaved[i:i + channels]) / channels for i in range(0, len(interleaved), channels)]
-    if not mono:
+    channel_signals = [interleaved[index::channels] for index in range(channels)]
+    if not channel_signals or not channel_signals[0]:
         raise AudioValidationError("Audio file contains no decodable samples.")
-    peak = max(abs(x) for x in mono)
-    rms = math.sqrt(sum(x * x for x in mono) / len(mono))
-    clipped = sum(1 for x in mono if abs(x) >= 0.999)
 
-    # Downsample only the pitch-analysis path to cap CPU cost; level metrics use original samples.
+    # Measure all channels independently so opposite-phase stereo does not cancel.
+    sample_count = sum(len(channel) for channel in channel_signals)
+    peak = max(abs(sample) for channel in channel_signals for sample in channel)
+    rms = math.sqrt(
+        sum(sample * sample for channel in channel_signals for sample in channel) / sample_count
+    )
+    positive_full_scale = (2 ** (width * 8 - 1) - 1) / (2 ** (width * 8 - 1))
+    clipped = sum(
+        1 for channel in channel_signals for sample in channel
+        if sample <= -1.0 or sample >= positive_full_scale
+    )
+
+    # Analyze the strongest channel to avoid destructive phase cancellation.
+    pitch_source = max(
+        channel_signals,
+        key=lambda channel: sum(sample * sample for sample in channel) / len(channel),
+    )
     decimation = max(1, math.ceil(sample_rate / 8000))
     pitch_rate = sample_rate / decimation
-    pitch_signal = mono[::decimation]
+    pitch_signal = _anti_alias_decimate(pitch_source, decimation)
     frame_size = max(1, int(pitch_rate * 0.040))
     hop = max(1, int(pitch_rate * 0.020))
     pitches, confidences, pitch_contour = [], [], []
