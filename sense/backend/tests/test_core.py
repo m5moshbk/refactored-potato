@@ -195,6 +195,22 @@ class AudioTests(unittest.TestCase):
             result = analyze_wav(path)
             self.assertEqual(result["clipped_sample_ratio"], 1.0)
 
+    def test_high_frequency_alias_is_filtered_before_pitch_estimation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ultrasonic.wav"
+            rate = 96000
+            samples = bytearray()
+            for n in range(int(0.5 * rate)):
+                value = int(0.7 * 32767 * math.sin(2 * math.pi * 7800.0 * n / rate))
+                samples.extend(value.to_bytes(2, "little", signed=True))
+            with wave.open(str(path), "wb") as wav:
+                wav.setnchannels(1)
+                wav.setsampwidth(2)
+                wav.setframerate(rate)
+                wav.writeframes(samples)
+            result = analyze_wav(path)
+            self.assertIsNone(result["pitch_median_hz"])
+
     def test_empty_file_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "empty.wav"
