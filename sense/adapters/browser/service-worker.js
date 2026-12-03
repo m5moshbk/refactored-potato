@@ -1,0 +1,45 @@
+const STORAGE_KEY = "m5mosh_sense_events";
+const MAX_EVENTS = 5000;
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (!message || typeof message.type !== "string") return false;
+
+  if (message.type === "SENSE_CAPTURE_EVENT") {
+    if (!sender.tab || !sender.url || !message.event) return false;
+    let page;
+    try { page = new URL(sender.url); } catch { return false; }
+    const event = message.event;
+    if (
+      event.platform !== "web" ||
+      event.source !== "browser_extension" ||
+      event.source_app !== page.hostname ||
+      event.consent_status !== "authorized" ||
+      event.event_type !== "click" ||
+      typeof event.event_id !== "string" ||
+      typeof event.occurred_at !== "string"
+    ) return false;
+
+    chrome.storage.local.get([STORAGE_KEY]).then((stored) => {
+      const events = Array.isArray(stored[STORAGE_KEY]) ? stored[STORAGE_KEY] : [];
+      events.push(event);
+      const bounded = events.slice(-MAX_EVENTS);
+      return chrome.storage.local.set({ [STORAGE_KEY]: bounded });
+    }).then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+
+  if (message.type === "SENSE_EXPORT") {
+    chrome.storage.local.get([STORAGE_KEY]).then((stored) => {
+      sendResponse({ events: Array.isArray(stored[STORAGE_KEY]) ? stored[STORAGE_KEY] : [] });
+    }).catch(() => sendResponse({ events: [] }));
+    return true;
+  }
+
+  if (message.type === "SENSE_CLEAR") {
+    chrome.storage.local.remove(STORAGE_KEY).then(() => sendResponse({ ok: true }))
+      .catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+
+  return false;
+});

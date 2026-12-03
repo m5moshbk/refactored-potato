@@ -168,6 +168,11 @@ class EventLedger:
             )
         return {**payload, "previous_hash": previous_hash, "event_hash": event_hash}
 
+    def contains_event_id(self, event_id: str) -> bool:
+        with self._connect() as conn:
+            row = conn.execute("SELECT 1 FROM events WHERE event_id = ? LIMIT 1", (event_id,)).fetchone()
+        return row is not None
+
     def verify(self) -> dict[str, Any]:
         expected_previous = GENESIS_HASH
         checked = 0

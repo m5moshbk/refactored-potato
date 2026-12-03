@@ -1,3 +1,4 @@
+import json
 import math
 import os
 import tempfile
@@ -7,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from m5mosh_sense.audio import analyze_wav
+from m5mosh_sense.importer import import_events_file
 from m5mosh_sense.ledger import EventLedger, EventValidationError
 
 
@@ -33,13 +35,14 @@ class LedgerTests(unittest.TestCase):
 
     def sample(self):
         return {
+            "event_id": "evt-test-00000001",
             "event_type": "click",
             "occurred_at": "2026-12-03T20:00:00+03:00",
             "platform": "web",
             "source": "browser_extension",
             "source_app": "sense-test",
             "consent_status": "authorized",
-            "metadata": {"surface": "test", "action_label": "open"},
+            "metadata": {"surface": "button", "action_label": "open", "url_host": "example.org"},
         }
 
     def test_unknown_consent_rejected(self):
@@ -86,16 +89,33 @@ class LedgerTests(unittest.TestCase):
         self.assertIn("target_id_ciphertext", stored)
         self.assertTrue(self.ledger.verify()["valid"])
 
+    def test_browser_export_import_is_idempotent(self):
+        export_path = Path(self.db.parent) / "browser-export.json"
+        export_path.write_text(json.dumps({
+            "schema_version": 1,
+            "events": [self.sample()]
+        }), encoding="utf-8")
+        first = import_events_file(export_path, self.ledger)
+        second = import_events_file(export_path, self.ledger)
+        self.assertEqual(first["imported"], 1)
+        self.assertEqual(second["imported"], 0)
+        self.assertEqual(second["duplicates_skipped"], 1)
+        self.assertTrue(self.ledger.verify()["valid"])
+
     def test_append_and_verify(self):
-        first = self.ledger.append(self.sample())
-        second = self.ledger.append(self.sample())
+        event = self.sample()
+        event["event_id"] = "evt-test-00000002"
+        first = self.ledger.append(event)
+        event["event_id"] = "evt-test-00000003"
+        second = self.ledger.append(event)
         self.assertEqual(len(first["event_hash"]), 64)
         self.assertEqual(second["previous_hash"], first["event_hash"])
         self.assertTrue(self.ledger.verify()["valid"])
         self.assertEqual(self.ledger.verify()["checked"], 2)
 
     def test_tampering_is_detected(self):
-        self.ledger.append(self.sample())
+        event = self.sample()
+        self.ledger.append(event)
         with self.ledger._connect() as conn:
             conn.execute("UPDATE events SET payload_json='{}' WHERE sequence=1")
         self.assertFalse(self.ledger.verify()["valid"])

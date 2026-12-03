@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from .audio import analyze_wav
+from .importer import import_events_file
 from .ledger import EventLedger
 from .security import generate_field_encryption_key
 
@@ -16,6 +17,9 @@ def main() -> None:
     audio.add_argument("--output", type=Path, help="Save only the signal-feature JSON; never copies the audio")
     verify = sub.add_parser("verify", help="Verify the local event hash chain")
     verify.add_argument("--db", default="./sense-events.sqlite3")
+    importer = sub.add_parser("import-events", help="Import a local SENSE Browser Adapter export")
+    importer.add_argument("path")
+    importer.add_argument("--db", default="./sense-events.sqlite3")
     sub.add_parser("keygen", help="Generate a 256-bit field-encryption key")
     args = parser.parse_args()
     if args.command == "analyze":
@@ -27,6 +31,8 @@ def main() -> None:
             result = {"profile_saved": str(args.output), "raw_audio_saved": False}
     elif args.command == "verify":
         result = EventLedger(args.db).verify()
+    elif args.command == "import-events":
+        result = import_events_file(args.path, EventLedger(args.db))
     else:
         result = {"environment_variable": "SENSE_FIELD_ENCRYPTION_KEY",
                   "value": generate_field_encryption_key(),
