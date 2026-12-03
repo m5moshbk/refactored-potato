@@ -27,8 +27,11 @@ def import_events_file(path: str | Path, ledger: EventLedger) -> dict:
     imported = 0
     duplicates = 0
     for event in events:
-        if not isinstance(event, dict) or not isinstance(event.get("event_id"), str):
-            raise ImportValidationError("Every imported event must have a stable event_id.")
+        event_id = event.get("event_id") if isinstance(event, dict) else None
+        if not isinstance(event_id, str) or not 8 <= len(event_id.strip()) <= 128:
+            raise ImportValidationError("Every imported event must have a non-empty stable event_id (8-128 characters).")
+        if event_id != event_id.strip():
+            raise ImportValidationError("Imported event_id must not contain leading or trailing whitespace.")
         if ledger.contains_event_id(event["event_id"]):
             duplicates += 1
             continue
