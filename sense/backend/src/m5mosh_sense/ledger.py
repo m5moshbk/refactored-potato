@@ -36,13 +36,18 @@ class EventValidationError(ValueError):
 class EventLedger:
     def __init__(self, db_path: str | Path):
         self.db_path = str(db_path)
-        if self.db_path != ":memory:":
+        self._shared_memory = self.db_path == ":memory:"
+        self._keeper = None
+        if self._shared_memory:
+            self.db_path = f"file:m5mosh-sense-{uuid.uuid4().hex}?mode=memory&cache=shared"
+            self._keeper = sqlite3.connect(self.db_path, uri=True)
+        else:
             Path(self.db_path).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(self.db_path, uri=self._shared_memory)
         conn.row_factory = sqlite3.Row
         try:
             yield conn
@@ -194,9 +199,24 @@ class EventLedger:
         checked = 0
         with self._connect() as conn:
             rows = conn.execute(
-                "SELECT sequence,payload_json,previous_hash,event_hash FROM events ORDER BY sequence"
+                "SELECT sequence,event_id,occurred_at,payload_json,previous_hash,event_hash FROM events ORDER BY sequence"
             ).fetchall()
         for row in rows:
+            try:
+                payload = json.loads(row["payload_json"])
+            except (TypeError, json.JSONDecodeError):
+                payload = None
+            if (
+                not isinstance(payload, dict)
+                or payload.get("event_id") != row["event_id"]
+                or payload.get("occurred_at") != row["occurred_at"]
+            ):
+                return {
+                    "valid": False,
+                    "checked": checked,
+                    "failed_sequence": row["sequence"],
+                    "reason": "indexed_field_mismatch",
+                }
             actual_hash = self._digest(expected_previous, row["payload_json"])
             if row["previous_hash"] != expected_previous or row["event_hash"] != actual_hash:
                 return {
