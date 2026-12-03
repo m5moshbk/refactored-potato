@@ -1634,7 +1634,7 @@ def handle_message(chat_id, text, forwarded=False):
     elif cmd in ("/search", "/بحث"):
         q = arg.strip().casefold()
         if not q:
-            send(chat_id, "اكتب كلمة بعد الأمر، مثال: /search SADA")
+            send(chat_id, "اكتب كلمة بعد الأمر، مثال: /search Nexus")
             return
         found = []
         for kind, items in (("repo", repos()), ("service", services())):
