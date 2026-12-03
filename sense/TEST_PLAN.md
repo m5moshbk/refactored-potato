@@ -11,14 +11,15 @@
 | Tamper detection | payload modification detected | implemented |
 | WAV validation | malformed/empty/oversized/non-PCM rejected | implemented; expand fixtures |
 | Pitch estimate | synthetic tone within tolerance | implemented |
-| Pitch contour | time-indexed F0 profile is preserved/exportable | implemented; CI passed |
-| Browser consent | capture starts only after explicit user action | implemented; CI pending |
-| Browser scope | active tab only; no broad host permission | implemented; CI pending |
-| Browser export | local JSON export, no server upload | implemented; CI pending |
-| Import idempotency | duplicate event IDs are skipped | implemented; CI pending |
+| Pitch contour | time-indexed F0 profile is preserved/exportable | implemented |
+| Browser consent | capture starts only after explicit user action | implemented |
+| Browser scope | active tab only; no broad host permission | implemented |
+| Browser export | local JSON export, no server upload | implemented |
+| Import idempotency | duplicate event IDs are skipped | implemented |
+| Pythonista iOS adapter | Python 3.10-compatible app-scoped events | implemented; CI pending |
+| Windows adapter | app-scoped Python UI event hooks | implemented; CI pending |
+| Native iOS Swift adapter | native SwiftUI integration | not implemented |
 | Real speech benchmark | labeled, consented audio corpus | not run |
-| iOS adapter | app-scoped events and visible mic permission | not implemented |
-| Windows adapter | app-scoped events | not implemented |
 | Adapter authentication | source authentication and origin allowlists | not implemented |
 | Key rotation | versioned rotation and re-encryption | not implemented |
 | Retention/deletion | bounded retention and verified deletion workflow | not implemented |
