@@ -172,7 +172,7 @@ def analyze_wav(
     pitch_max = max(pitches) if pitches else None
     return {
         "filename": file_path.name,
-        "duration_seconds": round(len(mono) / sample_rate, 4),
+        "duration_seconds": round(frames_count / sample_rate, 4),
         "sample_rate_hz": sample_rate,
         "channels": channels,
         "sample_width_bits": width * 8,
