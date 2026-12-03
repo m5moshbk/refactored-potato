@@ -1,10 +1,10 @@
 {
-  "schemaVersion": "1.0",
-  "generatedAt": "2026-10-31T14:05:07.164Z",
+  "schemaVersion": "1.1",
+  "generatedAt": "2026-12-03",
+  "scope": "Public repositories only",
   "repositories": {
     "Gemail-Hack": {
       "branch": "master",
-      "treeTruncated": false,
       "totalFiles": 2,
       "scriptCount": 1,
       "scripts": [
@@ -17,24 +17,20 @@
     },
     "instainsane": {
       "branch": "master",
-      "treeTruncated": false,
       "totalFiles": 6,
       "scriptCount": 2,
       "scripts": [
         {
-          "path": "instainsane.sh",
-          "size": null
+          "path": "instainsane.sh"
         },
         {
-          "path": "install.sh",
-          "size": null
+          "path": "install.sh"
         }
       ],
       "scanStatus": "complete"
     },
     "Ttb3": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 2,
       "scriptCount": 0,
       "scripts": [],
@@ -42,7 +38,6 @@
     },
     "Ahmed": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 2,
       "scriptCount": 0,
       "scripts": [],
@@ -50,12 +45,10 @@
     },
     "rouat-aljory": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
+      "scanStatus": "empty_repository"
     },
     "Jizan1448-site": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 1,
       "scriptCount": 0,
       "scripts": [],
@@ -63,12 +56,10 @@
     },
     "wedding-invite": {
       "branch": "main",
-      "scanStatus": "access_blocked",
-      "error": "FORBIDDEN: Error code: FORBIDDEN; Error: GitHub API error 403: {\"message\":\"Repository access blocked\",\"block\":{\"reason\":\"private_information\",\"created_at\":\"2025-12-10T15:46:25Z\",\"html_url\":\"https://github.com/tos\"}}"
+      "scanStatus": "access_blocked"
     },
     "urban-octo-couscous": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 1,
       "scriptCount": 0,
       "scripts": [],
@@ -76,17 +67,14 @@
     },
     "Tuwami-X": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
+      "scanStatus": "empty_repository"
     },
     "nSr-ftns": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
+      "scanStatus": "empty_repository"
     },
     "Modat": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 214,
       "scriptCount": 163,
       "scripts": [
@@ -747,7 +735,6 @@
     },
     "Tamara-Business-Site": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 5,
       "scriptCount": 1,
       "scripts": [
@@ -760,136 +747,10 @@
     },
     "Sentinel-Brain": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
-    },
-    "SADA": {
-      "branch": "main",
-      "treeTruncated": false,
-      "totalFiles": 20,
-      "scriptCount": 13,
-      "scripts": [
-        {
-          "path": "app/__init__.py",
-          "size": null
-        },
-        {
-          "path": "app/main.py",
-          "size": 3847
-        },
-        {
-          "path": "human_ai/__init__.py",
-          "size": 104
-        },
-        {
-          "path": "human_ai/agent.py",
-          "size": 1181
-        },
-        {
-          "path": "human_ai/api.py",
-          "size": 3702
-        },
-        {
-          "path": "human_ai/brain.py",
-          "size": 470
-        },
-        {
-          "path": "human_ai/core.py",
-          "size": 2068
-        },
-        {
-          "path": "human_ai/memory.py",
-          "size": 2367
-        },
-        {
-          "path": "human_ai/model_adapter.py",
-          "size": 2984
-        },
-        {
-          "path": "human_ai/postgres_memory.py",
-          "size": 2586
-        },
-        {
-          "path": "pythonista/sada_client.py",
-          "size": 741
-        },
-        {
-          "path": "tests/test_echo.py",
-          "size": 1211
-        },
-        {
-          "path": "tests/test_human_ai.py",
-          "size": 831
-        }
-      ],
-      "scanStatus": "complete"
-    },
-    "Crispy-Seeka": {
-      "branch": "main",
-      "treeTruncated": false,
-      "totalFiles": 12,
-      "scriptCount": 3,
-      "scripts": [
-        {
-          "path": "app.py",
-          "size": 16475
-        },
-        {
-          "path": "test_runtime_smoke.py",
-          "size": 4078
-        },
-        {
-          "path": "test_session_secret.py",
-          "size": 1441
-        }
-      ],
-      "scanStatus": "complete"
-    },
-    "m5moshbk-Elite-Console-X": {
-      "branch": "main",
-      "treeTruncated": false,
-      "totalFiles": 10,
-      "scriptCount": 2,
-      "scripts": [
-        {
-          "path": "app.py",
-          "size": 79695
-        },
-        {
-          "path": "test_dashboard_auth.py",
-          "size": 1610
-        }
-      ],
-      "scanStatus": "complete"
-    },
-    "Sawa-Play-Monitor": {
-      "branch": "main",
-      "treeTruncated": false,
-      "totalFiles": 7,
-      "scriptCount": 4,
-      "scripts": [
-        {
-          "path": "app.py",
-          "size": 14314
-        },
-        {
-          "path": "sitecustomize.py",
-          "size": 693
-        },
-        {
-          "path": "tawami_engine.py",
-          "size": 6115
-        },
-        {
-          "path": "tawami_extensions.py",
-          "size": 10987
-        }
-      ],
-      "scanStatus": "complete"
+      "scanStatus": "empty_repository"
     },
     "refactored-potato": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 49,
       "scriptCount": 22,
       "scripts": [
@@ -986,7 +847,6 @@
     },
     "redesigned-dollop": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 1,
       "scriptCount": 0,
       "scripts": [],
@@ -994,37 +854,30 @@
     },
     "didactic-parakeet": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
+      "scanStatus": "empty_repository"
     },
     "crispy-spork": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
+      "scanStatus": "empty_repository"
     },
     "jubilant-barnacle": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
+      "scanStatus": "empty_repository"
     },
     "super-engine": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
+      "scanStatus": "empty_repository"
     },
     "special-carnival": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
+      "scanStatus": "empty_repository"
     },
     "psychic-octo-palm-tree": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
+      "scanStatus": "empty_repository"
     },
     "studious-adventure": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 1,
       "scriptCount": 0,
       "scripts": [],
@@ -1032,7 +885,6 @@
     },
     "automatic-fortnight": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 1,
       "scriptCount": 0,
       "scripts": [],
@@ -1040,7 +892,6 @@
     },
     "probable-fortnight": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 1,
       "scriptCount": 0,
       "scripts": [],
@@ -1048,7 +899,6 @@
     },
     "aus-luxe-auto-store": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 1,
       "scriptCount": 0,
       "scripts": [],
@@ -1056,7 +906,6 @@
     },
     "todo-list-app": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 1,
       "scriptCount": 0,
       "scripts": [],
@@ -1064,83 +913,21 @@
     },
     "scaling-computing-machine": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 1,
       "scriptCount": 0,
       "scripts": [],
       "scanStatus": "complete"
     },
-    "bookish-octo-eureka": {
-      "branch": "main",
-      "treeTruncated": false,
-      "totalFiles": 8,
-      "scriptCount": 2,
-      "scripts": [
-        {
-          "path": "app.py",
-          "size": 32562
-        },
-        {
-          "path": "tests/test_app.py",
-          "size": 5581
-        }
-      ],
-      "scanStatus": "complete"
-    },
-    "curly-octo-adventure": {
-      "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
-    },
-    "super-duper-octo-adventure": {
-      "branch": "main",
-      "treeTruncated": false,
-      "totalFiles": 5,
-      "scriptCount": 2,
-      "scripts": [
-        {
-          "path": "mailer-inbox/backend/app.py",
-          "size": 7982,
-          "branch": "feature/mailer-inbox-runtime"
-        },
-        {
-          "path": "mailer-inbox/tools/webhook_setup_pythonista.py",
-          "size": 3573,
-          "branch": "feature/mailer-inbox-runtime"
-        }
-      ],
-      "scanStatus": "complete",
-      "branches": {
-        "feature/mailer-inbox-runtime": {
-          "totalFiles": 9,
-          "scriptCount": 2,
-          "scripts": [
-            {
-              "path": "mailer-inbox/backend/app.py",
-              "size": 7982
-            },
-            {
-              "path": "mailer-inbox/tools/webhook_setup_pythonista.py",
-              "size": 3573
-            }
-          ],
-          "scanStatus": "complete"
-        }
-      }
-    },
     "crispy-octo-fortnight": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
+      "scanStatus": "empty_repository"
     },
     "musical-couscous": {
       "branch": "main",
-      "scanStatus": "empty_repository",
-      "error": "CONFLICT: Error code: CONFLICT; Error: GitHub API error 409: {\"message\":\"Git Repository is empty.\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#get-a-tree\",\"status\":\"409\"}"
+      "scanStatus": "empty_repository"
     },
     "openbot": {
       "branch": "main",
-      "treeTruncated": false,
       "totalFiles": 6454,
       "scriptCount": 5407,
       "scripts": [
@@ -22774,231 +22561,6 @@
         }
       ],
       "scanStatus": "complete"
-    },
-    "M5mOsH-Team-": {
-      "branch": "main",
-      "treeTruncated": false,
-      "totalFiles": 35,
-      "scriptCount": 8,
-      "scripts": [
-        {
-          "path": "arena/app.js",
-          "size": 6554
-        },
-        {
-          "path": "arena/score.js",
-          "size": 1990
-        },
-        {
-          "path": "src/core/orchestrator.js",
-          "size": 1690
-        },
-        {
-          "path": "src/core/validate-task.js",
-          "size": 1078
-        },
-        {
-          "path": "src/providers/mock-provider.js",
-          "size": 510
-        },
-        {
-          "path": "src/server.js",
-          "size": 2379
-        },
-        {
-          "path": "test/arena-score.test.js",
-          "size": 1238
-        },
-        {
-          "path": "test/orchestrator.test.js",
-          "size": 1358
-        }
-      ],
-      "scanStatus": "complete"
-    },
-    "M5mOsH_Team-": {
-      "branch": "main",
-      "treeTruncated": false,
-      "totalFiles": 9,
-      "scriptCount": 0,
-      "scripts": [],
-      "scanStatus": "complete"
-    },
-    "bizweb-platform": {
-      "branch": "feature/smart-marketer-mvp",
-      "totalFiles": 81,
-      "scriptCount": 33,
-      "scripts": [
-        {
-          "path": "backend/data/schema.sql",
-          "size": 645
-        },
-        {
-          "path": "backend/migrate.js",
-          "size": 1664
-        },
-        {
-          "path": "backend/migrations/001_initial.sql",
-          "size": 1152
-        },
-        {
-          "path": "backend/migrations/0029_customer_leads_otp.sql",
-          "size": 1407
-        },
-        {
-          "path": "backend/migrations/002_auth.sql",
-          "size": 622
-        },
-        {
-          "path": "backend/migrations/003_orders.sql",
-          "size": 875
-        },
-        {
-          "path": "backend/migrations/004_inquiries.sql",
-          "size": 562
-        },
-        {
-          "path": "backend/migrations/005_seed_catalog.sql",
-          "size": 2198
-        },
-        {
-          "path": "backend/migrations/006_analytics_events.sql",
-          "size": 620
-        },
-        {
-          "path": "backend/migrations/007_analytics_event_allowlist.sql",
-          "size": 359
-        },
-        {
-          "path": "backend/migrations/008_multistore.sql",
-          "size": 6899
-        },
-        {
-          "path": "backend/migrations/009_customer_leads.sql",
-          "size": 1261
-        },
-        {
-          "path": "backend/migrations/010_product_reviews_clicks.sql",
-          "size": 2243
-        },
-        {
-          "path": "backend/migrations/999_smart_marketer.sql",
-          "size": 2885
-        },
-        {
-          "path": "backend/src/server.js",
-          "size": 78065
-        },
-        {
-          "path": "backend/src/smartMarketer.js",
-          "size": 16944
-        },
-        {
-          "path": "backend/src/storeAuditor.js",
-          "size": 10033
-        },
-        {
-          "path": "backend/test/storeAuditor.test.js",
-          "size": 2728
-        },
-        {
-          "path": "backend/test/storeCommerce.integration.js",
-          "size": 7081
-        },
-        {
-          "path": "frontend/admin.js",
-          "size": 10664
-        },
-        {
-          "path": "frontend/app.js",
-          "size": 75488
-        },
-        {
-          "path": "frontend/auth.js",
-          "size": 1529
-        },
-        {
-          "path": "frontend/dashboard.js",
-          "size": 2650
-        },
-        {
-          "path": "frontend/interaction-polish.js",
-          "size": 4154
-        },
-        {
-          "path": "frontend/motion-experience.js",
-          "size": 7759
-        },
-        {
-          "path": "frontend/order.js",
-          "size": 3857
-        },
-        {
-          "path": "frontend/portfolio-finish.js",
-          "size": 16153
-        },
-        {
-          "path": "frontend/product-showcase.js",
-          "size": 3835
-        },
-        {
-          "path": "frontend/smart-marketer/app.js",
-          "size": 19956
-        },
-        {
-          "path": "frontend/store-console.js",
-          "size": 15908
-        },
-        {
-          "path": "frontend/ux-fixes.js",
-          "size": 2964
-        },
-        {
-          "path": "sada_store_v4/app.py",
-          "size": 21639
-        },
-        {
-          "path": "src/app.js",
-          "size": 2152
-        }
-      ],
-      "scanStatus": "complete",
-      "sourceOwner": "m5moshb"
     }
-  },
-  "localPythonista": [
-    {
-      "name": "Nexus 2.7.6",
-      "status": "local_reported_not_scanned",
-      "note": "Local Pythonista inventory and verification reports; source files not mounted in this GitHub repository."
-    },
-    {
-      "name": "M5mOsH Twin Guardian 3.0",
-      "status": "local_reported_not_scanned",
-      "note": "50 completed cycles reported in the user's supplied audit; source file path not confirmed here."
-    },
-    {
-      "name": "Sawa Forensics 4.3",
-      "status": "local_reported_not_scanned",
-      "note": "Prior local forensics report; exact source path not confirmed here."
-    },
-    {
-      "name": "Sawa V4",
-      "status": "local_reported_not_scanned",
-      "note": "Local SQLite workflow; exact source path not confirmed here."
-    },
-    {
-      "name": "M5mOsH_NEXUS_SYNC_DIAGNOSTICS_2_7_1.py",
-      "status": "reported_local_file",
-      "note": "Previously identified single hash mismatch in the local Nexus report."
-    }
-  ],
-  "summary": {
-    "repositoriesIndexed": 40,
-    "scriptFilesIndexed": 5663,
-    "emptyRepositories": 13,
-    "accessBlocked": 1,
-    "scanErrors": 0,
-    "notes": "Default branch trees indexed for all 40 repository records, plus the Mailer runtime feature branch. Other non-default branches and device-local Pythonista files are not fully scanned. Counts include tests, migrations and source files; not every item is an executable script."
   }
 }
