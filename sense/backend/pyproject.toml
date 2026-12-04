@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "m5mosh-sense"
+version = "0.1.1"
+description = "Local-first authorized interaction ledger and audio signal analysis"
+requires-python = ">=3.11"
+dependencies = ["cryptography>=42,<47"]
+
+[project.scripts]
+sense = "m5mosh_sense.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
